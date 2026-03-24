@@ -39,6 +39,8 @@ Requirements:
 * [VirtualBox](https://www.virtualbox.org/wiki/Downloads), libvirt/qemu-kvm, or vmware (paid license required), or parallels (paid license required)
 * Internet connection
 
+VMware users: see [VMWARE_BUILD_GUIDE.md](VMWARE_BUILD_GUIDE.md) for VMware-specific setup and troubleshooting.
+
 ### To build automatically:
 
 1. - On **Linux/OSX** run `./build.sh windows2008` to build the Windows box or `./build.sh ubuntu1404` to build the Linux box. If /tmp is small, use `TMPDIR=/var/tmp ./build.sh ...` to store temporary packer disk images under /var/tmp.
@@ -47,6 +49,8 @@ Requirements:
     - `vagrant up ub1404` : to start the Linux box
     - `vagrant up win2k8` : to start the Windows box
 3. When this process completes, you should be able to open the VM within VirtualBox and login. The default credentials are U: `vagrant` and P: `vagrant`.
+
+For VMware Workstation/Fusion flow and common VMware errors, see [VMWARE_BUILD_GUIDE.md](VMWARE_BUILD_GUIDE.md).
 
 ### To build manually:
 

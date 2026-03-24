@@ -43,6 +43,13 @@ Vagrant.configure("2") do |config|
       v.hyperv_feature :name => 'synic',   :state => 'on'
     end
 
+    win2k8.vm.provider "vmware_desktop" do |v|
+      # Work around vmrun -T player snapshot limitation on some VMware 25 setups.
+      v.linked_clone = false
+      v.vmx["memsize"] = "4096"
+      v.vmx["numvcpus"] = "2"
+    end
+
     # Configure Firewall to open up vulnerable services
     case ENV['MS3_DIFFICULTY']
       when 'easy'

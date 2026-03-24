@@ -33,6 +33,10 @@ function compare_versions {
     expected_version=$2
     exact_match=$3
 
+    if [ -z "$actual_version" ] || [ -z "$expected_version" ]; then
+        return 1
+    fi
+
     if $exact_match; then
         if [ "$actual_version" == "$expected_version" ]; then
             return 0
@@ -73,7 +77,7 @@ providers=""
 
 if [ -x "$(which VBoxManage)" ] ; then
     current_vbox_ver=$(VBoxManage -v | sed -e 's/r.*//g' -e 's/_.*//g')
-    if compare_versions $current_vbox_ver $min_vbox_ver false; then
+    if compare_versions "$current_vbox_ver" "$min_vbox_ver" false; then
         echo "Compatible version of VirtualBox found."
         echo "Virtualbox images will be built."
         providers="virtualbox $providers"
@@ -89,11 +93,13 @@ else
     echo "Virtualbox images will not be built."
 fi
 
-if compare_versions $($packer_bin -v) $min_packer_ver false; then
+current_packer_ver=$($packer_bin -v 2>/dev/null | grep -Eo '[0-9]+\.[0-9]+\.[0-9]+' | head -n 1)
+if compare_versions "$current_packer_ver" "$min_packer_ver" false; then
     echo "Compatible version of $packer_bin was found."
 else
     packer_bin=packer
-    if compare_versions $($packer_bin -v) $min_packer_ver false; then
+    current_packer_ver=$($packer_bin -v 2>/dev/null | grep -Eo '[0-9]+\.[0-9]+\.[0-9]+' | head -n 1)
+    if compare_versions "$current_packer_ver" "$min_packer_ver" false; then
         echo "Compatible version of $packer_bin was found."
     else
         echo "Compatible version of packer was not found. Please install from here: https://www.packer.io/downloads.html"
@@ -101,7 +107,7 @@ else
     fi
 fi
 
-if compare_versions $(vagrant -v | cut -d' ' -f2) $min_vagrant_ver $vagrant_exact_match; then
+if compare_versions "$(vagrant -v | cut -d' ' -f2)" "$min_vagrant_ver" "$vagrant_exact_match"; then
     echo 'Correct version of vagrant was found.'
 else
     echo "Compatible version of vagrant was not found. Please download and install it from https://www.vagrantup.com/downloads.html."
@@ -109,7 +115,7 @@ else
 fi
 
 if [ $(uname) = "Linux" ]; then
-  if compare_versions $(vagrant plugin list | grep 'vagrant-libvirt' | cut -d' ' -f2 | tr -d '(' | tr -d ')' | tr -d ',') $min_vagrantlibvirt_ver false; then
+    if compare_versions "$(vagrant plugin list | grep 'vagrant-libvirt' | cut -d' ' -f2 | tr -d '(' | tr -d ')' | tr -d ',')" "$min_vagrantlibvirt_ver" false; then
       echo 'Compatible version of vagrant-libvirt plugin was found.'
       echo 'KVM image will be built.'
       providers="qemu $providers"
@@ -120,19 +126,19 @@ if [ $(uname) = "Linux" ]; then
   fi
 fi
 
-if compare_versions $(vagrant plugin list | grep 'vagrant-vmware' | cut -d' ' -f2 | tr -d '(' | tr -d ')' | tr -d ',') $min_vagrantvmware_ver false; then
+if compare_versions "$(vagrant plugin list | grep 'vagrant-vmware' | cut -d' ' -f2 | tr -d '(' | tr -d ')' | tr -d ',')" "$min_vagrantvmware_ver" false; then
   echo 'Compatible version of vagrant-vmware plugin was found.'
   echo 'VMware image will be built'
   providers="vmware $providers"
 fi
 
-if compare_versions $(vagrant plugin list | grep 'vagrant-parallels' | cut -d' ' -f2 | tr -d '(' | tr -d ')' | tr -d ',') $min_vagrantparallels_ver false; then
+if compare_versions "$(vagrant plugin list | grep 'vagrant-parallels' | cut -d' ' -f2 | tr -d '(' | tr -d ')' | tr -d ',')" "$min_vagrantparallels_ver" false; then
   echo 'Compatible version of vagrant-parallels plugin was found.'
   echo 'Parallels image will be built'
   providers="parallels $providers"
 fi
 
-if compare_versions $(vagrant plugin list | grep 'vagrant-reload' | cut -d' ' -f2 | tr -d '(' | tr -d ')' | tr -d ',') $min_vagrantreload_ver false; then
+if compare_versions "$(vagrant plugin list | grep 'vagrant-reload' | cut -d' ' -f2 | tr -d '(' | tr -d ')' | tr -d ',')" "$min_vagrantreload_ver" false; then
     echo 'Compatible version of vagrant-reload plugin was found.'
 else
     echo "Compatible version of vagrant-reload plugin was not found."
